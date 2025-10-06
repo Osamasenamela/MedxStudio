@@ -1,0 +1,94 @@
+﻿@using MedxStudio.ViewModels.PatientManagement
+@model DischargePatientViewModel
+@{
+    ViewData["Title"] = "Discharge Patient";
+}
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h4><i class="bi bi-box-arrow-right"></i> Discharge Patient</h4>
+            </div>
+            <div class="card-body">
+                <!-- Patient Information -->
+                <div class="alert alert-info">
+                    <h5><i class="bi bi-person"></i> @Model.PatientName</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Admission Date:</strong> @Model.AdmissionDate.ToString("MMM dd, yyyy HH:mm")
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Location:</strong> @Model.WardName - @Model.BedNumber
+                        </div>
+                    </div>
+                </div>
+
+                <form asp-action="DischargePatient" method="post">
+                    <input asp-for="AdmissionID" type="hidden" />
+                    <input asp-for="PatientName" type="hidden" />
+                    <input asp-for="AdmissionDate" type="hidden" />
+                    <input asp-for="BedNumber" type="hidden" />
+                    <input asp-for="WardName" type="hidden" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="DischargeInstructions" class="form-label">
+                            <i class="bi bi-clipboard-check"></i> Discharge Instructions
+                        </label>
+                        <textarea asp-for="DischargeInstructions" class="form-control" rows="8"
+                                  placeholder="Enter detailed discharge instructions including medications, follow-up appointments, activity restrictions, and warning signs..."></textarea>
+                        <span asp-validation-for="DischargeInstructions" class="text-danger"></span>
+                        <div class="form-text">
+                            Include: medication instructions, follow-up care, activity restrictions, emergency contact information
+                        </div>
+                    </div>
+
+                    <!-- Quick Templates -->
+                    <div class="mb-3">
+                        <label class="form-label">Quick Templates:</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertDischargeTemplate('general')">General</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertDischargeTemplate('surgery')">Post-Surgery</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertDischargeTemplate('medication')">Medication Reminder</button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-check-lg"></i> Discharge Patient
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const dischargeTemplates = {
+            general: "Patient is being discharged in stable condition. Continue prescribed medications as directed. Follow up with primary care physician in 1-2 weeks. Return to emergency department if experiencing worsening symptoms, fever >101°F, or severe pain.",
+            surgery: "Post-operative discharge. Keep incision site clean and dry. No heavy lifting >10 lbs for 2 weeks. Follow up with surgeon in 1 week for wound check. Watch for signs of infection: increased redness, warmth, drainage, or fever.",
+            medication: "Continue all medications as prescribed. Do not stop medications without consulting your doctor. Set up follow-up appointment to monitor medication effectiveness and side effects."
+        };
+
+        function insertDischargeTemplate(type) {
+            const textarea = document.getElementById('DischargeInstructions');
+            const template = dischargeTemplates[type];
+            if (template) {
+                if (textarea.value) {
+                    textarea.value += '\n\n' + template;
+                } else {
+                    textarea.value = template;
+                }
+            }
+        }
+    </script>
+}

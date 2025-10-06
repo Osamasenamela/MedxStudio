@@ -1,0 +1,68 @@
+﻿@using MedxStudio.ViewModels.PatientManagement
+@model AddAllergyViewModel
+@{
+    ViewData["Title"] = "Add Patient Allergy";
+}
+
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h4><i class="bi bi-exclamation-triangle"></i> Add Allergy for @Model.PatientName</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="AddAllergy" method="post">
+                    <input asp-for="PatientID" type="hidden" />
+                    <input asp-for="PatientName" type="hidden" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="AllergyID" class="form-label">Allergy</label>
+                        <select asp-for="AllergyID" asp-items="Model.AvailableAllergies" class="form-select">
+                            <option value="">Select Allergy</option>
+                        </select>
+                        <span asp-validation-for="AllergyID" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Severity" class="form-label">Severity</label>
+                        <select asp-for="Severity" class="form-select">
+                            <option value="">Select Severity</option>
+                            <option value="Mild">Mild</option>
+                            <option value="Moderate">Moderate</option>
+                            <option value="Severe">Severe</option>
+                        </select>
+                        <span asp-validation-for="Severity" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DiagnosedDate" class="form-label">Diagnosed Date</label>
+                        <input asp-for="DiagnosedDate" class="form-control" type="date" />
+                        <span asp-validation-for="DiagnosedDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label">Notes</label>
+                        <textarea asp-for="Notes" class="form-control" rows="3"
+                                  placeholder="Describe reaction, circumstances, treatments used, etc."></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="PatientDetails" asp-route-id="@Model.PatientID" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-plus-circle"></i> Add Allergy
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

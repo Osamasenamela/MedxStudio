@@ -1,0 +1,151 @@
+﻿@using MedxStudio.ViewModels.PatientCare
+@model ViewVitalsViewModel
+@{
+    ViewData["Title"] = $"Vitals History - {Model.Patient.FullName}";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="bi bi-graph-up"></i> Vitals History - @Model.Patient.FullName</h2>
+            <div class="btn-group">
+                <a asp-action="RecordVitals" asp-route-patientId="@Model.Patient.PatientID"
+                   class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Record New Vitals
+                </a>
+                <button class="btn btn-outline-secondary" onclick="window.print()">
+                    <i class="bi bi-printer"></i> Print
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Patient Info Bar -->
+<div class="row">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <strong>Patient:</strong> @Model.Patient.FullName (@Model.Patient.PatientNumber) |
+            <strong>Age:</strong> @Model.Patient.Age years |
+            <strong>Blood Type:</strong> @Model.Patient.BloodType
+        </div>
+    </div>
+</div>
+
+<!-- Vitals Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-table"></i> Vital Signs Records</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Vitals?.Any() == true)
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped" id="vitalsTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Date/Time</th>
+                                    <th>BP (S/D)</th>
+                                    <th>Temp (°C)</th>
+                                    <th>HR (bpm)</th>
+                                    <th>RR</th>
+                                    <th>O₂ Sat (%)</th>
+                                    <th>Blood Sugar</th>
+                                    <th>Weight (kg)</th>
+                                    <th>Recorded By</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var vital in Model.Vitals)
+                                {
+                                    <tr>
+                                        <td>@vital.RecordedDate.ToString("MMM dd, HH:mm")</td>
+                                        <td>
+                                            @if (vital.BloodPressureSystolic.HasValue && vital.BloodPressureDiastolic.HasValue)
+                                            {
+                                                var systolic = vital.BloodPressureSystolic.Value;
+                                                var diastolic = vital.BloodPressureDiastolic.Value;
+                                                var bpClass = "";
+
+                                                if (systolic > 140 || diastolic > 90)
+                                                    bpClass = "text-danger fw-bold";
+                                                else if (systolic < 90 || diastolic < 60)
+                                                    bpClass = "text-warning fw-bold";
+
+                                                <span class="@bpClass">@systolic/@diastolic</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (vital.Temperature.HasValue)
+                                            {
+                                                var temp = vital.Temperature.Value;
+                                                var tempClass = temp > 38.5m ? "text-danger fw-bold" : temp < 36.0m ? "text-info fw-bold" : "";
+                                                <span class="@tempClass">@temp.ToString("F1")</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (vital.HeartRate.HasValue)
+                                            {
+                                                var hr = vital.HeartRate.Value;
+                                                var hrClass = hr > 100 || hr < 60 ? "text-warning fw-bold" : "";
+                                                <span class="@hrClass">@hr</span>
+                                            }
+                                        </td>
+                                        <td>@vital.RespiratoryRate</td>
+                                        <td>
+                                            @if (vital.OxygenSaturation.HasValue)
+                                            {
+                                                var o2 = vital.OxygenSaturation.Value;
+                                                var o2Class = o2 < 95 ? "text-danger fw-bold" : "";
+                                                <span class="@o2Class">@o2.ToString("F1")</span>
+                                            }
+                                        </td>
+                                        <td>@vital.BloodSugar?.ToString("F1")</td>
+                                        <td>@vital.Weight?.ToString("F1")</td>
+                                        <td>@(vital.RecordedBy?.User?.FullName ?? "Unknown")</td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(vital.Notes))
+                                            {
+                                                <button class="btn btn-sm btn-outline-info" data-bs-toggle="tooltip"
+                                                        title="@vital.Notes">
+                                                    <i class="bi bi-info-circle"></i>
+                                                </button>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="bi bi-graph-up text-muted" style="font-size: 3rem;"></i>
+                        <h4 class="mt-2">No Vital Signs Recorded</h4>
+                        <p class="text-muted">No vital signs have been recorded for this patient yet.</p>
+                        <a asp-action="RecordVitals" asp-route-patientId="@Model.Patient.PatientID"
+                           class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Record First Vitals
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Initialize tooltips
+        document.addEventListener('DOMContentLoaded', function() {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script>
+}

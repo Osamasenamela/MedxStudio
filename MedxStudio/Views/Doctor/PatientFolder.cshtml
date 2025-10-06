@@ -1,0 +1,183 @@
+﻿@using MedxStudio.Models.DTO
+@model PatientFolderDto
+@{
+    ViewData["Title"] = $"Patient Folder - {Model.Patient.FullName}";
+}
+
+<div class="row">
+    <div class="col-12">
+        <h2><i class="bi bi-folder-open"></i> Patient Folder - @Model.Patient.FullName</h2>
+        <hr />
+    </div>
+</div>
+
+<!-- Patient Header -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-primary">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <strong>Patient Number:</strong> @Model.Patient.PatientNumber<br>
+                        <strong>Age:</strong> @Model.Patient.Age years<br>
+                        <strong>Gender:</strong> @Model.Patient.Gender
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Blood Type:</strong> @Model.Patient.BloodType<br>
+                        <strong>Phone:</strong> @Model.Patient.PhoneNumber<br>
+                        <strong>DOB:</strong> @Model.Patient.DateOfBirth.ToString("MMM dd, yyyy")
+                    </div>
+                    <div class="col-md-3">
+                        @if (Model.CurrentAdmission != null)
+                        {
+                            <strong>Ward:</strong> @Model.CurrentAdmission.Ward.WardName
+
+                            <br>
+                            <strong>Bed:</strong> @Model.CurrentAdmission.Bed.BedNumber
+
+                            <br>
+                            <strong>Admitted:</strong> @Model.CurrentAdmission.AdmissionDate.ToString("MMM dd, yyyy")
+                        }
+                    </div>
+                    <div class="col-md-3 text-end">
+                        <div class="btn-group">
+                            <a asp-action="WriteInstructions" asp-route-patientId="@Model.Patient.PatientID"
+                               asp-route-admissionId="@Model.CurrentAdmission?.AdmissionID"
+                               class="btn btn-primary btn-sm">
+                                <i class="bi bi-pencil"></i> Write Instructions
+                            </a>
+                            <a asp-action="PrescribeMedication" asp-route-patientId="@Model.Patient.PatientID"
+                               asp-route-admissionId="@Model.CurrentAdmission?.AdmissionID"
+                               class="btn btn-success btn-sm">
+                                <i class="bi bi-capsule"></i> Prescribe
+                            </a>
+                            @if (Model.CurrentAdmission?.Status == "Active")
+                            {
+                                <a asp-action="InstructDischarge" asp-route-admissionId="@Model.CurrentAdmission.AdmissionID"
+                                   class="btn btn-warning btn-sm">
+                                    <i class="bi bi-box-arrow-right"></i> Discharge
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Content Tabs -->
+<div class="row mt-3">
+    <div class="col-12">
+        <ul class="nav nav-tabs" id="patientTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="vitals-tab" data-bs-toggle="tab" data-bs-target="#vitals" type="button">
+                    <i class="bi bi-heart-pulse"></i> Vitals
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="allergies-tab" data-bs-toggle="tab" data-bs-target="#allergies" type="button">
+                    <i class="bi bi-exclamation-triangle"></i> Allergies
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="conditions-tab" data-bs-toggle="tab" data-bs-target="#conditions" type="button">
+                    <i class="bi bi-clipboard2-pulse"></i> Conditions
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="prescriptions-tab" data-bs-toggle="tab" data-bs-target="#prescriptions" type="button">
+                    <i class="bi bi-capsule"></i> Prescriptions
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="treatments-tab" data-bs-toggle="tab" data-bs-target="#treatments" type="button">
+                    <i class="bi bi-bandaid"></i> Treatments
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="patientTabContent">
+            <!-- Vitals Tab -->
+            <div class="tab-pane fade show active" id="vitals" role="tabpanel">
+                <div class="card border-top-0">
+                    <div class="card-body">
+                        @if (Model.RecentVitals.Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Date/Time</th>
+                                            <th>BP</th>
+                                            <th>Temp</th>
+                                            <th>HR</th>
+                                            <th>RR</th>
+                                            <th>O2 Sat</th>
+                                            <th>Blood Sugar</th>
+                                            <th>Recorded By</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var vital in Model.RecentVitals)
+                                        {
+                                            <tr>
+                                                <td>@vital.RecordedDate.ToString("MMM dd HH:mm")</td>
+                                                <td>@vital.BloodPressureSystolic/@vital.BloodPressureDiastolic</td>
+                                                <td>@vital.Temperature°C</td>
+                                                <td>@vital.HeartRate</td>
+                                                <td>@vital.RespiratoryRate</td>
+                                                <td>@vital.OxygenSaturation%</td>
+                                                <td>@vital.BloodSugar</td>
+                                                <td>@vital.RecordedBy.User.FullName</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted">No vital signs recorded</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Allergies Tab -->
+            <div class="tab-pane fade" id="allergies" role="tabpanel">
+                <div class="card border-top-0">
+                    <div class="card-body">
+                        @if (Model.Allergies.Any())
+                        {
+                            @foreach (var allergy in Model.Allergies)
+                            {
+                                <div class="alert alert-warning d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>@allergy.Allergy.AllergyName</strong>
+                                        <span class="badge bg-danger ms-2">@allergy.Severity</span>
+                                        @if (!string.IsNullOrEmpty(allergy.Notes))
+                                        {
+                                            <br>
+
+                                            <small>@allergy.Notes</small>
+                                        }
+                                    </div>
+                                    <small class="text-muted">@allergy.DiagnosedDate?.ToString("MMM yyyy")</small>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="alert alert-success">
+                                <i class="bi bi-check-circle"></i> No known allergies
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other tabs would be implemented similarly -->
+        </div>
+    </div>
+</div>

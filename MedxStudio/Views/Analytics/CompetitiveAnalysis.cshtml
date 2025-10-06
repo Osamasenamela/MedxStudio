@@ -1,0 +1,222 @@
+@model MedxStudio.ViewModels.Analytics.CompetitiveAnalysisViewModel
+@{
+    ViewData["Title"] = "Competitive Analysis";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">🏆 Competitive Analysis</h1>
+            <p class="mb-4">Compare MedxStudio HMS with leading competitors in the South African market</p>
+        </div>
+    </div>
+
+    <!-- Our System Highlight -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-success shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-star"></i> MedxStudio HMS - Our System</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="h2 text-success">R @Model.OurSystem.MonthlyCost.ToString("N0")</div>
+                                <div class="text-muted">Monthly Cost</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="h2 text-primary">@Model.OurSystem.ResponseTime</div>
+                                <div class="text-muted">Response Time</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="h2 text-info">@Model.OurSystem.Uptime</div>
+                                <div class="text-muted">Uptime</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="h2 text-warning">@Model.OurSystem.Support</div>
+                                <div class="text-muted">Support</div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+                    <h6 class="font-weight-bold">Key Features:</h6>
+                    <div class="row">
+                        @foreach (var feature in Model.OurSystem.Features)
+                        {
+                            <div class="col-md-6 mb-2">
+                                <i class="fas fa-check text-success"></i> @feature
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Competitors Comparison -->
+    <div class="row">
+        @foreach (var competitor in Model.Competitors)
+        {
+            <div class="col-lg-6 mb-4">
+                <div class="card border-primary shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-building"></i> @competitor.Name</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="text-center">
+                                    <div class="h3 text-primary">R @competitor.MonthlyCost.ToString("N0")</div>
+                                    <div class="text-muted">Monthly Cost</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-center">
+                                    <div class="h3 text-info">@competitor.ResponseTime</div>
+                                    <div class="text-muted">Response Time</div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+                        <h6 class="font-weight-bold">Features:</h6>
+                        <div class="row">
+                            @foreach (var feature in competitor.Features)
+                            {
+                                <div class="col-12 mb-1">
+                                    <i class="fas fa-circle text-primary" style="font-size: 8px;"></i> @feature
+                                </div>
+                            }
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Uptime:</strong> @competitor.Uptime
+                            </div>
+                            <div class="col-6">
+                                <strong>Support:</strong> @competitor.Support
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Competitive Advantages -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-warning shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-trophy"></i> Our Competitive Advantages</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-mobile-alt fa-3x text-primary mb-2"></i>
+                                <h6>Mobile-First Design</h6>
+                                <p class="text-muted">Full mobile app for patients and doctors</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-pills fa-3x text-success mb-2"></i>
+                                <h6>Medication Integration</h6>
+                                <p class="text-muted">Automated inventory and wholesaler integration</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-chart-line fa-3x text-info mb-2"></i>
+                                <h6>Advanced Analytics</h6>
+                                <p class="text-muted">Business intelligence and cost savings reports</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-shield-alt fa-3x text-warning mb-2"></i>
+                                <h6>POPIA Compliant</h6>
+                                <p class="text-muted">Full compliance with South African data protection laws</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-clock fa-3x text-danger mb-2"></i>
+                                <h6>24/7 Support</h6>
+                                <p class="text-muted">Round-the-clock WhatsApp and phone support</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-dollar-sign fa-3x text-success mb-2"></i>
+                                <h6>Cost Effective</h6>
+                                <p class="text-muted">30% cheaper than competitors with more features</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Market Position -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-info shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Market Position Analysis</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Market Share Potential:</h6>
+                            <div class="progress mb-3">
+                                <div class="progress-bar bg-success" style="width: 25%">25% - Small Clinics</div>
+                            </div>
+                            <div class="progress mb-3">
+                                <div class="progress-bar bg-primary" style="width: 40%">40% - Medium Practices</div>
+                            </div>
+                            <div class="progress mb-3">
+                                <div class="progress-bar bg-info" style="width: 15%">15% - Large Clinics</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Competitive Positioning:</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> <strong>Price Leader:</strong> 30% lower cost</li>
+                                <li><i class="fas fa-check text-success"></i> <strong>Feature Leader:</strong> Mobile + Analytics</li>
+                                <li><i class="fas fa-check text-success"></i> <strong>Support Leader:</strong> 24/7 availability</li>
+                                <li><i class="fas fa-check text-success"></i> <strong>Innovation Leader:</strong> AI + Automation</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="@Url.Action("CostSavings", "Analytics")" class="btn btn-success btn-lg mr-3">
+                <i class="fas fa-calculator"></i> View Cost Savings
+            </a>
+            <a href="@Url.Action("Index", "Analytics")" class="btn btn-primary btn-lg mr-3">
+                <i class="fas fa-chart-line"></i> Back to Dashboard
+            </a>
+            <a href="@Url.Action("Index", "Administration")" class="btn btn-info btn-lg">
+                <i class="fas fa-cog"></i> System Settings
+            </a>
+        </div>
+    </div>
+</div>

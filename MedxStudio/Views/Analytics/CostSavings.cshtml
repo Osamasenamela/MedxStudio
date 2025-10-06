@@ -1,0 +1,316 @@
+@model MedxStudio.ViewModels.Analytics.CostSavingsViewModel
+@{
+    ViewData["Title"] = "Cost Savings Report";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">💰 Cost Savings Report</h1>
+            <p class="mb-4">Quantify the financial benefits of using MedxStudio HMS</p>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Manual Calls Eliminated</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.ManualCallsEliminated</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-phone-slash fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Time Saved Per Day</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TimeSavedPerDay.ToString("F1") hrs</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Monthly Cost Savings</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">R @Model.MonthlyCostSavings.ToString("N0")</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">ROI</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.ROI.ToString("F0")%</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cost Breakdown -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Cost Savings Breakdown</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Cost Category</th>
+                                    <th>Before HMS</th>
+                                    <th>After HMS</th>
+                                    <th>Monthly Savings</th>
+                                    <th>Annual Savings</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Manual Medical Aid Calls</strong></td>
+                                    <td>R 8,000</td>
+                                    <td>R 0</td>
+                                    <td class="text-success">R 8,000</td>
+                                    <td class="text-success">R 96,000</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Administrative Time</strong></td>
+                                    <td>R 12,000</td>
+                                    <td>R 3,000</td>
+                                    <td class="text-success">R 9,000</td>
+                                    <td class="text-success">R 108,000</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Rejected Claims</strong></td>
+                                    <td>R 5,000</td>
+                                    <td>R 1,000</td>
+                                    <td class="text-success">R 4,000</td>
+                                    <td class="text-success">R 48,000</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Paper & Printing</strong></td>
+                                    <td>R 2,000</td>
+                                    <td>R 500</td>
+                                    <td class="text-success">R 1,500</td>
+                                    <td class="text-success">R 18,000</td>
+                                </tr>
+                                <tr class="table-success">
+                                    <td><strong>TOTAL SAVINGS</strong></td>
+                                    <td><strong>R 27,000</strong></td>
+                                    <td><strong>R 4,500</strong></td>
+                                    <td><strong>R 22,500</strong></td>
+                                    <td><strong>R 270,000</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">ROI Calculation</h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="h2 text-success">@Model.ROI.ToString("F0")%</div>
+                        <div class="text-muted">Return on Investment</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Monthly Savings:</span>
+                            <span class="text-success">R @Model.MonthlyCostSavings.ToString("N0")</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>HMS Cost:</span>
+                            <span class="text-danger">R 2,500</span>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>Net Monthly Benefit:</strong>
+                            <strong class="text-success">R @((Model.MonthlyCostSavings - 2500).ToString("N0"))</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <small>
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Payback Period:</strong> Less than 1 month
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Time Savings Chart -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Time Savings Breakdown</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="timeSavingsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Cost Comparison</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="costComparisonChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Benefits Summary -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-success shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-trophy"></i> Key Benefits Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center mb-3">
+                            <i class="fas fa-phone-slash fa-3x text-primary mb-2"></i>
+                            <h6>No More Phone Calls</h6>
+                            <p class="text-muted">Eliminate manual medical aid verification calls</p>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <i class="fas fa-clock fa-3x text-success mb-2"></i>
+                            <h6>Time Savings</h6>
+                            <p class="text-muted">@Model.TimeSavedPerDay.ToString("F1") hours saved daily</p>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <i class="fas fa-dollar-sign fa-3x text-info mb-2"></i>
+                            <h6>Cost Reduction</h6>
+                            <p class="text-muted">R @Model.MonthlyCostSavings.ToString("N0") monthly savings</p>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <i class="fas fa-chart-line fa-3x text-warning mb-2"></i>
+                            <h6>High ROI</h6>
+                            <p class="text-muted">@Model.ROI.ToString("F0")% return on investment</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="@Url.Action("CompetitiveAnalysis", "Analytics")" class="btn btn-primary btn-lg mr-3">
+                <i class="fas fa-chart-bar"></i> View Competitive Analysis
+            </a>
+            <a href="@Url.Action("Index", "Analytics")" class="btn btn-info btn-lg mr-3">
+                <i class="fas fa-chart-line"></i> Back to Dashboard
+            </a>
+            <a href="@Url.Action("Index", "Administration")" class="btn btn-success btn-lg">
+                <i class="fas fa-cog"></i> System Settings
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Time Savings Chart
+        const timeSavingsCtx = document.getElementById('timeSavingsChart').getContext('2d');
+        new Chart(timeSavingsCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Manual Calls', 'Admin Tasks', 'Claim Processing', 'Other'],
+                datasets: [{
+                    data: [40, 35, 20, 5],
+                    backgroundColor: [
+                        '#FF6384',
+                        '#36A2EB',
+                        '#FFCE56',
+                        '#4BC0C0'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // Cost Comparison Chart
+        const costComparisonCtx = document.getElementById('costComparisonChart').getContext('2d');
+        new Chart(costComparisonCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Before HMS', 'After HMS'],
+                datasets: [{
+                    label: 'Monthly Costs (R)',
+                    data: [27000, 4500],
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.8)',
+                        'rgba(54, 162, 235, 0.8)'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+}

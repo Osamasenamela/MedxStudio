@@ -1,0 +1,167 @@
+﻿@model PatientAdmission
+@{
+    ViewData["Title"] = $"Patient Details - {Model.Patient.FullName}";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="bi bi-person-circle"></i> Patient Details</h2>
+            <div class="btn-group">
+                @if (Model.Status == "Active")
+                {
+                    <a asp-action="DischargePatient" asp-route-admissionId="@Model.AdmissionID"
+                       class="btn btn-warning">
+                        <i class="bi bi-box-arrow-right"></i> Discharge
+                    </a>
+                }
+                <a asp-action="AddAllergy" asp-route-patientId="@Model.PatientID"
+                   class="btn btn-outline-primary">
+                    <i class="bi bi-plus-circle"></i> Add Allergy
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Patient Information Card -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="bi bi-person"></i> Patient Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4>@Model.Patient.FullName</h4>
+                        <p class="mb-1"><strong>Patient Number:</strong> @Model.Patient.PatientNumber</p>
+                        <p class="mb-1"><strong>Date of Birth:</strong> @Model.Patient.DateOfBirth.ToString("MMM dd, yyyy")</p>
+                        <p class="mb-1"><strong>Age:</strong> @Model.Patient.Age years</p>
+                        <p class="mb-1"><strong>Gender:</strong> @Model.Patient.Gender</p>
+                        <p class="mb-1"><strong>Blood Type:</strong> @Model.Patient.BloodType</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong>Phone:</strong> @Model.Patient.PhoneNumber</p>
+                        <p class="mb-1"><strong>Email:</strong> @Model.Patient.Email</p>
+                        <p class="mb-1"><strong>Address:</strong> @Model.Patient.Address</p>
+                        <hr>
+                        <p class="mb-1"><strong>Emergency Contact:</strong> @Model.Patient.EmergencyContactName</p>
+                        <p class="mb-1"><strong>Emergency Phone:</strong> @Model.Patient.EmergencyContactPhone</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admission Details -->
+        <div class="card mt-3">
+            <div class="card-header bg-info text-white">
+                <h5><i class="bi bi-hospital"></i> Current Admission</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong>Admission Date:</strong> @Model.AdmissionDate.ToString("MMM dd, yyyy HH:mm")</p>
+                        <p class="mb-1"><strong>Admission Type:</strong> @Model.AdmissionType</p>
+                        <p class="mb-1">
+                            <strong>Status:</strong>
+                            <span class="badge bg-@(Model.Status == "Active" ? "success" : "warning")">@Model.Status</span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong>Ward:</strong> @Model.Ward.WardName</p>
+                        <p class="mb-1"><strong>Bed:</strong> @Model.Bed.BedNumber</p>
+                        <p class="mb-1"><strong>Doctor:</strong> @Model.AdmittingDoctor.User.FullName</p>
+                    </div>
+                </div>
+                <hr>
+                <p class="mb-1"><strong>Admission Reason:</strong></p>
+                <p>@Model.AdmissionReason</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Allergies -->
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h6><i class="bi bi-exclamation-triangle"></i> Allergies</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.Patient.Allergies?.Any() == true)
+                {
+                    @foreach (var allergy in Model.Patient.Allergies.Where(a => a.IsActive))
+                    {
+                        <div class="alert alert-danger py-2 mb-2">
+                            <strong>@allergy.Allergy.AllergyName</strong>
+                            <span class="badge bg-danger ms-1">@allergy.Severity</span>
+                            @if (!string.IsNullOrEmpty(allergy.Notes))
+                            {
+                                <br>
+
+                                <small>@allergy.Notes</small>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-success py-2">
+                        <i class="bi bi-check-circle"></i> No known allergies
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Medical Conditions -->
+        <div class="card mt-3">
+            <div class="card-header bg-secondary text-white">
+                <h6><i class="bi bi-clipboard-pulse"></i> Medical Conditions</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.Patient.Conditions?.Any() == true)
+                {
+                    @foreach (var condition in Model.Patient.Conditions.Where(c => c.IsActive))
+                    {
+                        <div class="border-bottom py-2">
+                            <strong>@condition.Condition.ConditionName</strong>
+                            <span class="badge bg-info ms-1">@condition.Status</span>
+                            @if (condition.DiagnosedDate.HasValue)
+                            {
+                                <br>
+
+                                <small class="text-muted">Diagnosed: @condition.DiagnosedDate.Value.ToString("MMM yyyy")</small>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">No recorded conditions</p>
+                }
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6><i class="bi bi-lightning"></i> Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-controller="PatientCare" asp-action="RecordVitals"
+                       asp-route-patientId="@Model.PatientID" asp-route-admissionId="@Model.AdmissionID"
+                       class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-thermometer"></i> Record Vitals
+                    </a>
+                    <a href="#" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-bandaid"></i> Record Treatment
+                    </a>
+                    <a href="#" class="btn btn-outline-info btn-sm">
+                        <i class="bi bi-graph-up"></i> View History
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

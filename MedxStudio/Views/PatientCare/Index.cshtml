@@ -1,0 +1,110 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "Patient Care Dashboard";
+    var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
+}
+
+<div class="row">
+    <div class="col-12">
+        <h2>
+            <i class="bi bi-heart-pulse"></i>
+            @(userRole == "Nursing Sister" ? "Nursing Sister" : "Nurse") Dashboard
+        </h2>
+        <hr />
+    </div>
+</div>
+
+@if (userRole == "Nursing Sister")
+{
+    <!-- Nursing Sister Dashboard -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-capsule"></i> Scheduled Medications Due</h5>
+                </div>
+                <div class="card-body">
+                    <p>View and administer scheduled medications for patients.</p>
+                    <a asp-action="ScheduledMedications" class="btn btn-primary">
+                        <i class="bi bi-list-check"></i> View Medication Schedule
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="bi bi-exclamation-circle"></i> Alerts</h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <small><i class="bi bi-clock"></i> 3 medications overdue</small>
+                    </div>
+                    <div class="alert alert-info">
+                        <small><i class="bi bi-bell"></i> 8 medications due within 1 hour</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Nurse Dashboard -->
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-thermometer text-primary" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-2">Record Vitals</h5>
+                    <p class="card-text">Record patient vital signs including BP, temperature, and more.</p>
+                    <a href="#" class="btn btn-primary" onclick="selectPatientForVitals()">
+                        <i class="bi bi-plus-circle"></i> Record Vitals
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-bandaid text-success" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-2">Record Treatment</h5>
+                    <p class="card-text">Document treatments like IV changes, wound dressing, etc.</p>
+                    <a href="#" class="btn btn-success" onclick="selectPatientForTreatment()">
+                        <i class="bi bi-plus-circle"></i> Record Treatment
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-chat-dots text-info" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-2">Contact Doctor</h5>
+                    <p class="card-text">Send messages and questions to doctors about patient care.</p>
+                    <a href="#" class="btn btn-info" onclick="selectPatientForCommunication()">
+                        <i class="bi bi-envelope"></i> Contact Doctor
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-list-task"></i> Active Instructions</h5>
+                </div>
+                <div class="card-body">
+                    <p>View and complete doctor instructions for your patients.</p>
+                    <a href="#" class="btn btn-outline-primary">
+                        <i class="bi bi-eye"></i> View All Instructions
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

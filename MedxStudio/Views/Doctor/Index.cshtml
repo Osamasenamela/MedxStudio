@@ -1,0 +1,153 @@
+﻿@using MedxStudio.ViewModels.Doctor
+@model DoctorDashboardViewModel
+@{
+    ViewData["Title"] = "Doctor Dashboard";
+}
+
+<div class="row">
+    <div class="col-12">
+        <h2><i class="bi bi-stethoscope"></i> Doctor Dashboard</h2>
+        <hr />
+    </div>
+</div>
+
+<div class="row">
+    <!-- My Patients -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-people"></i> My Patients</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Patients.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Ward/Bed</th>
+                                    <th>Admission Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var patient in Model.Patients)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@patient.FullName</strong><br>
+                                            <small class="text-muted">@patient.PatientNumber</small>
+                                        </td>
+                                        <td>
+                                            @* Ward/Bed info would come from admission *@
+                                            <span class="badge bg-info">General A - B12</span>
+                                        </td>
+                                        <td>
+                                            @* Admission date would come from current admission *@
+                                            <small>@DateTime.Now.AddDays(-2).ToString("MMM dd, yyyy")</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success">Active</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a asp-action="PatientFolder" asp-route-patientId="@patient.PatientID"
+                                                   class="btn btn-outline-primary" title="View Patient Folder">
+                                                    <i class="bi bi-folder"></i>
+                                                </a>
+                                                <a asp-action="WriteInstructions" asp-route-patientId="@patient.PatientID"
+                                                   class="btn btn-outline-success" title="Write Instructions">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <a asp-action="PrescribeMedication" asp-route-patientId="@patient.PatientID"
+                                                   class="btn btn-outline-info" title="Prescribe Medication">
+                                                    <i class="bi bi-capsule"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="bi bi-person-x text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2">No patients currently assigned</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+        <!-- Today's Schedule -->
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-calendar-check"></i> Today's Schedule</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.TodaySchedule.Any())
+                {
+                    @foreach (var visit in Model.TodaySchedule)
+                    {
+                        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                            <div>
+                                <strong>@visit.Patient.FullName</strong><br>
+                                <small class="text-muted">@visit.VisitType - @visit.EstimatedDuration min</small>
+                            </div>
+                            <div class="text-end">
+                                <small>@visit.ScheduledDate.ToString("HH:mm")</small>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">No visits scheduled for today</p>
+                }
+            </div>
+        </div>
+
+        <!-- Pending Communications -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6><i class="bi bi-envelope"></i> Pending Messages</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.PendingCommunications.Any())
+                {
+                    @foreach (var comm in Model.PendingCommunications.Take(3))
+                    {
+                        <div class="border-bottom py-2">
+                            <div class="d-flex justify-content-between">
+                                <strong>@comm.Subject</strong>
+                                <small class="text-muted">@comm.CommunicationDate.ToString("MMM dd")</small>
+                            </div>
+                            <small class="text-muted">From: @comm.Nurse.User.FullName</small><br>
+                            <small>@comm.Patient.FullName</small>
+                            @if (comm.Priority == "Urgent")
+                            {
+                                <span class="badge bg-danger ms-2">Urgent</span>
+                            }
+                        </div>
+                    }
+                    <div class="text-center mt-2">
+                        <a asp-action="Communications" class="btn btn-sm btn-outline-primary">
+                            View All (@Model.PendingCommunications.Count)
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">No pending messages</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

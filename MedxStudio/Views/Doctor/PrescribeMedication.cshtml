@@ -1,0 +1,133 @@
+﻿@using MedxStudio.ViewModels.Doctor
+@model PrescribeMedicationViewModel
+@{
+    ViewData["Title"] = "Prescribe Medication";
+}
+
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="bi bi-capsule"></i> Prescribe Medication for @Model.PatientName</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="PrescribeMedication" method="post">
+                    <input asp-for="PatientID" type="hidden" />
+                    <input asp-for="AdmissionID" type="hidden" />
+                    <input asp-for="PatientName" type="hidden" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="MedicationID" class="form-label">Medication</label>
+                                <select asp-for="MedicationID" class="form-select" id="medicationSelect">
+                                    <option value="">Select Medication</option>
+                                    <!-- This would be populated by controller -->
+                                    <option value="1">Paracetamol 500mg</option>
+                                    <option value="2">Ibuprofen 400mg</option>
+                                    <option value="3">Amoxicillin 250mg</option>
+                                    <option value="4">Morphine 10mg</option>
+                                    <option value="5">Insulin 10 units</option>
+                                </select>
+                                <span asp-validation-for="MedicationID" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Dosage" class="form-label">Dosage</label>
+                                <input asp-for="Dosage" class="form-control" placeholder="e.g., 500mg, 2 tablets" />
+                                <span asp-validation-for="Dosage" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Frequency" class="form-label">Frequency</label>
+                                <select asp-for="Frequency" class="form-select">
+                                    <option value="">Select Frequency</option>
+                                    <option value="Once daily">Once daily</option>
+                                    <option value="Twice daily">Twice daily (BID)</option>
+                                    <option value="Three times daily">Three times daily (TID)</option>
+                                    <option value="Four times daily">Four times daily (QID)</option>
+                                    <option value="Every 4 hours">Every 4 hours</option>
+                                    <option value="Every 6 hours">Every 6 hours</option>
+                                    <option value="Every 8 hours">Every 8 hours</option>
+                                    <option value="As needed">As needed (PRN)</option>
+                                    <option value="Before meals">Before meals</option>
+                                    <option value="After meals">After meals</option>
+                                    <option value="At bedtime">At bedtime</option>
+                                </select>
+                                <span asp-validation-for="Frequency" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Duration" class="form-label">Duration</label>
+                                <input asp-for="Duration" class="form-control" placeholder="e.g., 7 days, 2 weeks" />
+                                <span asp-validation-for="Duration" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3 form-check">
+                                <input asp-for="IsScheduled" class="form-check-input" type="checkbox" checked />
+                                <label asp-for="IsScheduled" class="form-check-label">Scheduled Medication</label>
+                                <div class="form-text">Uncheck for PRN (as needed) medications</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="StartDate" class="form-label">Start Date & Time</label>
+                                <input asp-for="StartDate" class="form-control" type="datetime-local" />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Instructions" class="form-label">Special Instructions</label>
+                        <textarea asp-for="Instructions" class="form-control" rows="4"
+                                  placeholder="Special instructions, precautions, monitoring requirements, etc."></textarea>
+                        <span asp-validation-for="Instructions" class="text-danger"></span>
+                    </div>
+
+                    <!-- Drug Interaction Warnings -->
+                    <div class="alert alert-warning" id="drugWarnings" style="display: none;">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Drug Interaction Warning:</strong>
+                        <div id="warningContent"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="PatientFolder" asp-route-patientId="@Model.PatientID"
+                           asp-route-admissionId="@Model.AdmissionID" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Patient Folder
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg"></i> Prescribe Medication
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Set default start date to current time
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            const timeString = now.toISOString().slice(0, 16);
+            document.getElementById('StartDate').value = timeString;
+        });
+    </script>
+}

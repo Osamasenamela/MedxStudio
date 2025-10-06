@@ -1,0 +1,61 @@
+﻿@{
+    ViewData["Title"] = "Search Patients";
+}
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="bi bi-search"></i> Search Patients</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Search" method="post">
+                    <div class="mb-3">
+                        <label for="searchTerm" class="form-label">Search Term</label>
+                        <input type="text" name="searchTerm" id="searchTerm" class="form-control form-control-lg" 
+                               placeholder="Enter patient name, number, or phone number..." autofocus>
+                        <div class="form-text">
+                            You can search by: Patient name, patient number, or phone number
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-search"></i> Search Patients
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Quick Search Tips -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6><i class="bi bi-lightbulb"></i> Search Tips</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li><i class="bi bi-check text-success"></i> Search by first name, last name, or full name</li>
+                    <li><i class="bi bi-check text-success"></i> Use patient numbers for exact matches (e.g., P123456)</li>
+                    <li><i class="bi bi-check text-success"></i> Phone numbers with or without formatting</li>
+                    <li><i class="bi bi-check text-success"></i> Partial matches are supported</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('searchTerm').addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                this.form.submit();
+            }
+        });
+
+        // Auto-focus on search input
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('searchTerm').focus();
+        });
+    </script>
+}

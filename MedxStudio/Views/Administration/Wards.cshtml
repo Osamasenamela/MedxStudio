@@ -1,0 +1,78 @@
+﻿@model List<Ward>
+@{
+    ViewData["Title"] = "Ward Management";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="bi bi-building"></i> Ward Management</h2>
+            <a asp-action="CreateWard" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add New Ward
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    @foreach (var ward in Model)
+    {
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">@ward.WardName</h5>
+                    <small>@ward.WardType Ward</small>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-primary">@ward.Beds.Count(b => b.IsActive)</h4>
+                            <small class="text-muted">Total Beds</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success">@ward.Beds.Count(b => !b.IsOccupied && b.IsActive)</h4>
+                            <small class="text-muted">Available</small>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <p class="card-text">
+                        <strong>Floor:</strong> @ward.FloorNumber<br>
+                        <strong>Capacity:</strong> @ward.Capacity beds<br>
+                        @if (ward.WardAdmin != null)
+                        {
+                            <strong>Administrator:</strong> @ward.WardAdmin.User.FullName
+                        }
+                    </p>
+                </div>
+                <div class="card-footer">
+                    <div class="btn-group w-100">
+                        <a asp-action="CreateBed" asp-route-wardId="@ward.WardID"
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-plus"></i> Add Bed
+                        </a>
+                        <a href="#" class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-eye"></i> View Details
+                        </a>
+                        <a href="#" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <i class="bi bi-building text-muted" style="font-size: 4rem;"></i>
+        <h4 class="mt-3">No Wards Available</h4>
+        <p class="text-muted">Create your first ward to get started</p>
+        <a asp-action="CreateWard" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Create First Ward
+        </a>
+    </div>
+}

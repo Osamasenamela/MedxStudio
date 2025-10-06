@@ -1,0 +1,119 @@
+﻿@model List<PatientPrescription>
+@{
+    ViewData["Title"] = "Nursing Sister Dashboard";
+}
+
+<div class="row">
+    <div class="col-12">
+        <h2><i class="bi bi-capsule-pill"></i> Nursing Sister Dashboard</h2>
+        <hr />
+    </div>
+</div>
+
+<div class="row">
+    <!-- Medication Overview -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="bi bi-clock"></i> Medications Due Now</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Location</th>
+                                    <th>Medication</th>
+                                    <th>Dosage</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var prescription in Model.Take(10))
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@prescription.Patient.FullName</strong><br>
+                                            <small class="text-muted">@prescription.Patient.PatientNumber</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">@prescription.Admission.Ward.WardName</span><br>
+                                            <small>@prescription.Admission.Bed.BedNumber</small>
+                                        </td>
+                                        <td>
+                                            <strong>@prescription.Medication.MedicationName</strong><br>
+                                            <small class="text-muted">@prescription.Frequency</small>
+                                        </td>
+                                        <td>@prescription.Dosage</td>
+                                        <td>
+                                            <span class="badge bg-warning">Due</span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-success btn-sm" onclick="administerMedication(@prescription.PrescriptionID, '@prescription.Patient.FullName', '@prescription.Medication.MedicationName', '@prescription.Dosage')">
+                                                <i class="bi bi-check-lg"></i> Give
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if (Model.Count > 10)
+                    {
+                        <div class="text-center">
+                            <a asp-action="ScheduledMedications" class="btn btn-primary">
+                                View All (@Model.Count) Scheduled Medications
+                            </a>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="bi bi-check-circle text-success" style="font-size: 3rem;"></i>
+                        <h4 class="mt-2">All Medications Current</h4>
+                        <p class="text-muted">No medications are currently due</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+        <!-- Medication Stats -->
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="bi bi-graph-up"></i> Today's Medication Summary</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h3 class="text-success">24</h3>
+                        <small>Given</small>
+                    </div>
+                    <div class="col-6">
+                        <h3 class="text-warning">@Model.Count</h3>
+                        <small>Due</small>
+                    </div>
+                </div>
+                <hr>
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-danger">2</h4>
+                        <small>Refused</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-secondary">1</h4>
+                        <small>Delayed</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Critical Alerts -->
+        <div class="card mt-3<!-- =============================================

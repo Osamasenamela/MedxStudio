@@ -1,0 +1,82 @@
+﻿@using MedxStudio.ViewModels.Administration
+@model CreateWardViewModel
+@{
+    ViewData["Title"] = "Create Ward";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="bi bi-building-add"></i> Create New Ward</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="CreateWard" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="WardName" class="form-label"></label>
+                                <input asp-for="WardName" class="form-control" />
+                                <span asp-validation-for="WardName" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="WardType" class="form-label"></label>
+                                <select asp-for="WardType" class="form-select">
+                                    <option value="">Select Ward Type</option>
+                                    <option value="General">General</option>
+                                    <option value="ICU">ICU</option>
+                                    <option value="Pediatric">Pediatric</option>
+                                    <option value="Maternity">Maternity</option>
+                                    <option value="Emergency">Emergency</option>
+                                </select>
+                                <span asp-validation-for="WardType" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Capacity" class="form-label"></label>
+                                <input asp-for="Capacity" class="form-control" type="number" min="1" max="200" />
+                                <span asp-validation-for="Capacity" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="FloorNumber" class="form-label"></label>
+                                <input asp-for="FloorNumber" class="form-control" type="number" min="1" max="20" />
+                                <span asp-validation-for="FloorNumber" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="WardAdminID" class="form-label"></label>
+                        <select asp-for="WardAdminID" asp-items="Model.AvailableAdmins" class="form-select">
+                            <option value="">Select Ward Administrator (Optional)</option>
+                        </select>
+                        <span asp-validation-for="WardAdminID" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Wards" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Wards
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Create Ward
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

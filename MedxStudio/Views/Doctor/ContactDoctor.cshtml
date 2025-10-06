@@ -1,0 +1,130 @@
+﻿@using MedxStudio.ViewModels.PatientCare
+@model ContactDoctorViewModel
+
+@{
+    ViewData["Title"] = "Contact Doctor";
+}
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4><i class="bi bi-chat-dots"></i> Contact Doctor for @Model.PatientName</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="ContactDoctor" method="post">
+                    <input asp-for="PatientID" type="hidden" />
+                    <input asp-for="AdmissionID" type="hidden" />
+                    <input asp-for="PatientName" type="hidden" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="DoctorID" class="form-label">Select Doctor</label>
+                                <select asp-for="DoctorID" asp-items="Model.AvailableDoctors" class="form-select">
+                                    <option value="">Choose a doctor...</option>
+                                </select>
+                                <span asp-validation-for="DoctorID" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Priority" class="form-label">Priority Level</label>
+                                <select asp-for="Priority" class="form-select">
+                                    <option value="Normal">Normal</option>
+                                    <option value="High">High</option>
+                                    <option value="Urgent">Urgent</option>
+                                </select>
+                                <span asp-validation-for="Priority" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Subject" class="form-label">Subject</label>
+                        <input asp-for="Subject" class="form-control" placeholder="Brief description of the issue" />
+                        <span asp-validation-for="Subject" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Message" class="form-label">Message</label>
+                        <textarea asp-for="Message" class="form-control" rows="6"
+                                  placeholder="Describe the patient's condition, symptoms, vital signs, or any concerns..."></textarea>
+                        <span asp-validation-for="Message" class="text-danger"></span>
+                        <div class="form-text">
+                            Include relevant vital signs, symptoms, patient responses, or any urgent concerns.
+                        </div>
+                    </div>
+
+                    <!-- Quick Message Templates -->
+                    <div class="mb-3">
+                        <label class="form-label">Quick Message Templates:</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    onclick="insertMessageTemplate('vitals')">
+                                Abnormal Vitals
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    onclick="insertMessageTemplate('pain')">
+                                Pain Management
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    onclick="insertMessageTemplate('medication')">
+                                Medication Query
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    onclick="insertMessageTemplate('emergency')">
+                                Emergency
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                        <button type="submit" class="btn btn-info">
+                            <i class="bi bi-send"></i> Send Message
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const messageTemplates = {
+            vitals: "Patient showing abnormal vital signs:\n- Blood Pressure: \n- Temperature: \n- Heart Rate: \n- Respiratory Rate: \n- Oxygen Saturation: \n\nPlease advise on next steps.",
+            pain: "Patient reporting pain:\n- Location: \n- Severity (1-10): \n- Type: \n- Duration: \n- Current pain medication: \n\nRequesting pain management guidance.",
+            medication: "Question regarding patient's medication:\n- Current medications: \n- Patient response/concerns: \n- Symptoms observed: \n\nPlease review and advise.",
+            emergency: "URGENT: Patient requires immediate attention:\n- Current condition: \n- Vital signs: \n- Actions taken: \n\nRequesting immediate evaluation."
+        };
+
+        function insertMessageTemplate(type) {
+            const textarea = document.getElementById('Message');
+            const template = messageTemplates[type];
+            if (template) {
+                textarea.value = template;
+                textarea.focus();
+            }
+        }
+
+        // Auto-set priority based on keywords
+        document.getElementById('Message').addEventListener('input', function() {
+            const message = this.value.toLowerCase();
+            const prioritySelect = document.getElementById('Priority');
+
+            if (message.includes('urgent') || message.includes('emergency') || message.includes('critical')) {
+                prioritySelect.value = 'Urgent';
+            } else if (message.includes('abnormal') || message.includes('high') || message.includes('low')) {
+                prioritySelect.value = 'High';
+            }
+        });
+    </script>
+}

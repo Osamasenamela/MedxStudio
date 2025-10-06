@@ -1,0 +1,146 @@
+﻿@using MedxStudio.ViewModels.Doctor
+@model WriteInstructionsViewModel
+@{
+    ViewData["Title"] = "Write Instructions";
+}
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="bi bi-pencil-square"></i> Write Instructions for @Model.PatientName</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="WriteInstructions" method="post">
+                    <input asp-for="PatientID" type="hidden" />
+                    <input asp-for="AdmissionID" type="hidden" />
+                    <input asp-for="PatientName" type="hidden" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="InstructionType" class="form-label"></label>
+                                <select asp-for="InstructionType" class="form-select" required>
+                                    <option value="">Select Instruction Type</option>
+                                    <option value="General Care">General Care</option>
+                                    <option value="Medication">Medication</option>
+                                    <option value="Treatment">Treatment</option>
+                                    <option value="Monitoring">Monitoring</option>
+                                    <option value="Diet">Diet</option>
+                                    <option value="Activity">Activity</option>
+                                    <option value="Discharge">Discharge</option>
+                                </select>
+                                <span asp-validation-for="InstructionType" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Priority" class="form-label"></label>
+                                <select asp-for="Priority" class="form-select" required>
+                                    <option value="Low">Low Priority</option>
+                                    <option value="Normal" selected>Normal Priority</option>
+                                    <option value="High">High Priority</option>
+                                    <option value="Urgent">Urgent</option>
+                                </select>
+                                <span asp-validation-for="Priority" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Instructions" class="form-label"></label>
+                        <textarea asp-for="Instructions" class="form-control" rows="6"
+                                  placeholder="Enter detailed instructions for nursing staff..." required></textarea>
+                        <span asp-validation-for="Instructions" class="text-danger"></span>
+                        <div class="form-text">
+                            Be specific and clear. Include any special precautions or monitoring requirements.
+                        </div>
+                    </div>
+
+                    <!-- Quick Templates -->
+                    <div class="mb-3">
+                        <label class="form-label">Quick Templates:</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    onclick="insertTemplate('vitals')">
+                                Vital Signs Monitoring
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    onclick="insertTemplate('npo')">
+                                NPO Instructions
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    onclick="insertTemplate('ambulation')">
+                                Ambulation
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    onclick="insertTemplate('wound')">
+                                Wound Care
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="PatientFolder" asp-route-patientId="@Model.PatientID"
+                           asp-route-admissionId="@Model.AdmissionID" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Patient Folder
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg"></i> Save Instructions
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const templates = {
+            vitals: "Monitor vital signs every 4 hours. Report any significant changes in blood pressure (>140/90 or <90/60), temperature (>38.5°C), or oxygen saturation (<95%) immediately.",
+            npo: "Patient is NPO (nothing by mouth) starting midnight before procedure. Remove water pitcher and post NPO sign. Provide mouth care every 2 hours as needed.",
+            ambulation: "Assist patient with ambulation 3 times daily. Use gait belt for safety. Progress from sitting edge of bed to short walks in corridor as tolerated.",
+            wound: "Change wound dressing daily using sterile technique. Assess for signs of infection (increased redness, warmth, drainage, odor). Document wound measurements and appearance."
+        };
+
+        function insertTemplate(type) {
+            const textarea = document.getElementById('Instructions');
+            const template = templates[type];
+            if (template) {
+                if (textarea.value) {
+                    textarea.value += '\n\n' + template;
+                } else {
+                    textarea.value = template;
+                }
+                textarea.focus();
+            }
+        }
+
+        // Character counter
+        const instructionsField = document.getElementById('Instructions');
+        const counter = document.createElement('div');
+        counter.className = 'form-text text-end';
+        counter.id = 'charCounter';
+        instructionsField.parentNode.insertBefore(counter, instructionsField.nextSibling);
+
+        instructionsField.addEventListener('input', function() {
+            const count = this.value.length;
+            counter.textContent = `${count} characters`;
+
+            if (count < 50) {
+                counter.className = 'form-text text-end text-warning';
+                counter.textContent += ' (Please provide more detailed instructions)';
+            } else {
+                counter.className = 'form-text text-end text-muted';
+            }
+        });
+
+        // Trigger initial count
+        instructionsField.dispatchEvent(new Event('input'));
+    </script>
+}

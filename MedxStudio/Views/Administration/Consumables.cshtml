@@ -1,0 +1,222 @@
+﻿@using MedxStudio.ViewModels.Administration
+
+@model List<ConsumableViewModel>
+@{
+    ViewData["Title"] = "Inventory Management";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="bi bi-boxes"></i> Inventory Management</h2>
+            <div class="btn-group">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addStockModal">
+                    <i class="bi bi-plus-circle"></i> Add Stock
+                </button>
+                <a asp-action="GenerateConsumablesReport" class="btn btn-outline-primary">
+                    <i class="bi bi-file-earmark-text"></i> Generate Report
+                </a>
+               
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stock Alerts -->
+<div class="row mb-4">
+    @foreach (var item in Model.Where(c => c.NeedsReorder))
+    {
+        <div class="col-md-4 mb-2">
+            <div class="alert alert-warning">
+                <strong><i class="bi bi-exclamation-triangle"></i> @item.ItemName</strong><br>
+                <small>Current: @item.CurrentStock @item.Unit | Reorder Level: @item.ReorderLevel</small>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Inventory Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="consumablesTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Type</th>
+                                <th>Current Stock</th>
+                                <th>Reorder Level</th>
+                                <th>Unit Cost</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr class="@(item.NeedsReorder ? "table-warning" : "")">
+                                    <td><strong>@item.ItemName</strong></td>
+                                    <td>@item.ItemType</td>
+                                    <td>
+                                        <span class="@(item.NeedsReorder ? "text-danger fw-bold" : "")">
+                                            @item.CurrentStock @item.Unit
+                                        </span>
+                                    </td>
+                                    <td>@item.ReorderLevel @item.Unit</td>
+                                    <td>$@item.UnitCost.ToString("F2")</td>
+                                    <td>
+                                        @if (item.NeedsReorder)
+                                        {
+                                            <span class="badge bg-danger">Low Stock</span>
+                                        }
+                                        else if (item.CurrentStock < item.ReorderLevel * 2)
+                                        {
+                                            <span class="badge bg-warning">Getting Low</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">Good</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-success" onclick="updateStock(@item.ConsumableID, 'ADD')" title="Add Stock">
+                                                <i class="bi bi-plus"></i>
+                                            </button>
+                                            <button class="btn btn-danger" onclick="updateStock(@item.ConsumableID, 'SUBTRACT')" title="Remove Stock">
+                                                <i class="bi bi-dash"></i>
+                                            </button>
+                                            <button class="btn btn-outline-primary" title="History">
+                                                <i class="bi bi-clock-history"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Update Stock Modal -->
+<div class="modal fade" id="updateStockModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Stock</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="updateStockForm">
+                <div class="modal-body">
+                    <input type="hidden" id="consumableId" />
+                    <input type="hidden" id="operation" />
+
+                    <div class="mb-3">
+                        <label for="quantity" class="form-label">Quantity</label>
+                        <input type="number" class="form-control" id="quantity" min="1" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reason" class="form-label">Reason</label>
+                        <select class="form-select" id="reason">
+                            <option value="Purchase">Purchase</option>
+                            <option value="Used">Used</option>
+                            <option value="Expired">Expired</option>
+                            <option value="Damaged">Damaged</option>
+                            <option value="Adjustment">Stock Adjustment</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Stock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Diagnostic checks
+            console.log('jQuery loaded:', typeof $ !== 'undefined');
+            console.log('DataTables available:', typeof $.fn.DataTable !== 'undefined');
+            console.log('Consumables table exists:', $('#consumablesTable').length > 0);
+            // Safe initialization
+            try {
+                if (typeof $.fn.DataTable !== 'undefined' && $('#consumablesTable').length > 0) {
+                    $('#consumablesTable').DataTable({
+                        "pageLength": 25,
+                        "order": [[1, "asc"]],
+                        "columnDefs": [
+                            { "orderable": false, "targets": [-1] }
+                        ]
+                    });
+                } else {
+                    console.warn('DataTables initialization skipped - missing requirements');
+                }
+            } catch (error) {
+                console.error('Error initializing DataTables:', error);
+            }
+        });
+
+        // Fixed updateStock function to match controller parameters
+        function updateStock(consumableId, operation) {
+            if (!consumableId || !operation) {
+                console.error('Invalid parameters for updateStock');
+                return;
+            }
+            // Default quantity to 1 for SUBTRACT/ADD operations
+            var quantity = 1;
+            $.ajax({
+                url: '@Url.Action("UpdateStock", "Administration")',
+                type: 'POST',
+                data: {
+                    consumableId: consumableId,
+                    quantity: quantity,
+                    operation: operation
+                },
+                success: function(response) {
+                    console.log('Stock updated successfully');
+                    location.reload();
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error updating stock:', error);
+                    alert('Failed to update stock: ' + error);
+                }
+            });
+        }
+
+        // Generate Report function
+        function generateReport() {
+            try {
+                console.log('Generating consumables report...');
+
+                // Show loading indicator (optional)
+                var button = event.target;
+                var originalText = button.innerHTML;
+                button.innerHTML = 'Generating...';
+                button.disabled = true;
+
+                // Navigate to report generation endpoint
+                window.location.href = '@Url.Action("GenerateConsumablesReport", "Administration")';
+
+                // Reset button after delay (in case navigation doesn't happen immediately)
+                setTimeout(function() {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }, 3000);
+
+            } catch (error) {
+                console.error('Error generating report:', error);
+                alert('Error generating report: ' + error.message);
+            }
+        }
+    </script>
+}

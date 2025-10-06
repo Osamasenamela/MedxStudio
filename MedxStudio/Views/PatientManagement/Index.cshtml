@@ -1,0 +1,115 @@
+﻿@using MedxStudio.Models.DTO
+@model List<WardOccupancyDto>
+@{
+    ViewData["Title"] = "Patient Management Dashboard";
+}
+
+<div class="row">
+    <div class="col-12">
+        <h2><i class="bi bi-person-lines-fill"></i> Patient Management Dashboard</h2>
+        <hr />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-bar-chart"></i> Ward Status Overview</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ward</th>
+                                <th>Capacity</th>
+                                <th>Current</th>
+                                <th>Available</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ward in Model)
+                            {
+                                <tr>
+                                    <td><strong>@ward.WardName</strong></td>
+                                    <td>@ward.Capacity</td>
+                                    <td>@ward.CurrentOccupancy</td>
+                                    <td>@ward.AvailableBeds</td>
+                                    <td>
+                                        @if (ward.OccupancyRate > 90)
+                                        {
+                                            <span class="badge bg-danger">Critical</span>
+                                        }
+                                        else if (ward.OccupancyRate > 80)
+                                        {
+                                            <span class="badge bg-warning">High</span>
+                                        }
+                                        else if (ward.OccupancyRate > 60)
+                                        {
+                                            <span class="badge bg-info">Moderate</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">Good</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a href="#" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View Details
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-lightning-charge"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-action="AdmitPatient" class="btn btn-primary">
+                        <i class="bi bi-person-plus"></i> Admit New Patient
+                    </a>
+                    <a asp-action="Search" class="btn btn-outline-primary">
+                        <i class="bi bi-search"></i> Search Patients
+                    </a>
+                    <a href="#" class="btn btn-outline-secondary">
+                        <i class="bi bi-file-earmark-medical"></i> Generate Report
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6><i class="bi bi-clock-history"></i> Recent Activities</h6>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item border-0 px-0">
+                        <small class="text-muted">10:30 AM</small><br>
+                        <small>Patient John Doe admitted to Ward A</small>
+                    </div>
+                    <div class="list-group-item border-0 px-0">
+                        <small class="text-muted">09:45 AM</small><br>
+                        <small>Patient Jane Smith discharged from ICU</small>
+                    </div>
+                    <div class="list-group-item border-0 px-0">
+                        <small class="text-muted">08:20 AM</small><br>
+                        <small>New bed added to Pediatric Ward</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

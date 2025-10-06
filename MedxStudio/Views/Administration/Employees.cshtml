@@ -1,0 +1,107 @@
+﻿@model List<Employee>
+@{
+    ViewData["Title"] = "Employee Management";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="bi bi-people"></i> Employee Management</h2>
+            <a asp-action="CreateEmployee" class="btn btn-primary">
+                <i class="bi bi-person-plus"></i> Add New Employee
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="employeesTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Employee #</th>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th>Department</th>
+                                <th>Position</th>
+                                <th>License #</th>
+                                <th>Hire Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var employee in Model)
+                            {
+                                <tr>
+                                    <td><strong>@employee.EmployeeNumber</strong></td>
+                                    <td>
+                                        <strong>@employee.User.FullName</strong><br>
+                                        <small class="text-muted">@employee.User.Email</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">@employee.User.Role.RoleName</span>
+                                    </td>
+                                    <td>@employee.Department</td>
+                                    <td>@employee.Position</td>
+                                    <td>@employee.LicenseNumber</td>
+                                    <td>@employee.HireDate?.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        @if (employee.IsActive)
+                                        {
+                                            <span class="badge bg-success">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-primary" title="View Details">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <button class="btn btn-outline-warning" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            @if (employee.IsActive)
+                                            {
+                                                <button class="btn btn-outline-danger" title="Deactivate">
+                                                    <i class="bi bi-person-x"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.onload = function() {
+            if (typeof $ !== 'undefined' && typeof $.fn.DataTable !== 'undefined') {
+                var tableElement = document.getElementById('employeesTable');
+                if (tableElement) {
+                    $(tableElement).DataTable({
+                        "pageLength": 25,
+                        "order": [[1, "asc"]],
+                        "columnDefs": [
+                            { "orderable": false, "targets": [8] }
+                        ]
+                    });
+                }
+            } else {
+                console.error('Required libraries not loaded');
+            }
+        };
+    </script>
+}

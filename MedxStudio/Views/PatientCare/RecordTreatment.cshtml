@@ -1,0 +1,148 @@
+﻿@using MedxStudio.ViewModels.PatientCare
+@model RecordTreatmentViewModel
+@{
+    ViewData["Title"] = "Record Treatment";
+}
+
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="bi bi-bandaid"></i> Record Treatment for @Model.PatientName</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="RecordTreatment" method="post">
+                    <input asp-for="PatientID" type="hidden" />
+                    <input asp-for="AdmissionID" type="hidden" />
+                    <input asp-for="PatientName" type="hidden" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="TreatmentType" class="form-label">Treatment Type</label>
+                                <select asp-for="TreatmentType" class="form-select">
+                                    <option value="">Select Treatment Type</option>
+                                    <option value="IV Therapy">IV Therapy</option>
+                                    <option value="Wound Care">Wound Care</option>
+                                    <option value="Catheter Care">Catheter Care</option>
+                                    <option value="Medication Administration">Medication Administration</option>
+                                    <option value="Physical Therapy">Physical Therapy</option>
+                                    <option value="Respiratory Therapy">Respiratory Therapy</option>
+                                    <option value="Feeding">Feeding</option>
+                                    <option value="Hygiene Care">Hygiene Care</option>
+                                    <option value="Positioning">Patient Positioning</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <span asp-validation-for="TreatmentType" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="treatmentTime" class="form-label">Treatment Time</label>
+                                <input type="datetime-local" class="form-control" id="treatmentTime"
+                                       value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" readonly />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="TreatmentDescription" class="form-label">Treatment Description</label>
+                        <textarea asp-for="TreatmentDescription" class="form-control" rows="4"
+                                  placeholder="Describe the treatment performed in detail..."></textarea>
+                        <span asp-validation-for="TreatmentDescription" class="text-danger"></span>
+                        <div class="form-text">
+                            Include specific details about the procedure, equipment used, and patient response.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label">Additional Notes</label>
+                        <textarea asp-for="Notes" class="form-control" rows="3"
+                                  placeholder="Patient response, complications, follow-up needed, etc."></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+
+                    <!-- Treatment Templates -->
+                    <div class="mb-3">
+                        <label class="form-label">Treatment Templates:</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    onclick="insertTreatmentTemplate('iv')">
+                                IV Change
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    onclick="insertTreatmentTemplate('wound')">
+                                Wound Dressing
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    onclick="insertTreatmentTemplate('catheter')">
+                                Catheter Care
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    onclick="insertTreatmentTemplate('hygiene')">
+                                Hygiene Care
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg"></i> Record Treatment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const treatmentTemplates = {
+            iv: "IV line changed successfully. New IV site established in [location]. Previous IV site showed [condition]. Patient tolerated procedure well. IV fluid [type] initiated at [rate] ml/hr as ordered.",
+            wound: "Wound dressing changed using sterile technique. Wound assessed and measured [dimensions]. Wound bed appears [description]. Minimal/moderate/significant drainage noted. Clean dressing applied. Patient comfort maintained throughout procedure.",
+            catheter: "Catheter care performed using sterile technique. Catheter site cleaned with antiseptic solution. No signs of infection or irritation noted. Catheter secured properly. Patient educated on catheter care.",
+            hygiene: "Complete hygiene care provided. Patient assisted with bathing, oral care, and grooming. Skin integrity assessed - no areas of concern noted. Patient positioning changed. Comfort measures implemented."
+        };
+
+        function insertTreatmentTemplate(type) {
+            const template = treatmentTemplates[type];
+            if (template) {
+                document.getElementById('TreatmentDescription').value = template;
+
+                // Update treatment type if not already selected
+                const treatmentTypeSelect = document.getElementById('TreatmentType');
+                if (!treatmentTypeSelect.value) {
+                    switch(type) {
+                        case 'iv':
+                            treatmentTypeSelect.value = 'IV Therapy';
+                            break;
+                        case 'wound':
+                            treatmentTypeSelect.value = 'Wound Care';
+                            break;
+                        case 'catheter':
+                            treatmentTypeSelect.value = 'Catheter Care';
+                            break;
+                        case 'hygiene':
+                            treatmentTypeSelect.value = 'Hygiene Care';
+                            break;
+                    }
+                }
+            }
+        }
+
+        // Set default treatment time to current time
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            const timeString = now.toISOString().slice(0, 16);
+            document.getElementById('treatmentTime').value = timeString;
+        });
+    </script>
+}

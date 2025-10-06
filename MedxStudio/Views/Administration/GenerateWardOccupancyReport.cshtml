@@ -1,0 +1,110 @@
+﻿@using MedxStudio.ViewModels.Administration
+@model WardOccupancyReportViewModel
+@{
+    ViewData["Title"] = "Ward Occupancy Report";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="bi bi-building"></i> Ward Occupancy Report</h2>
+            <div class="btn-group">
+                <button onclick="window.print()" class="btn btn-outline-secondary">
+                    <i class="bi bi-printer"></i> Print
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Summary -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-graph-up"></i> Hospital Overview</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-2">
+                        <h3 class="text-info">@Model.TotalWards</h3>
+                        <p class="text-muted">Total Wards</p>
+                    </div>
+                    <div class="col-md-2">
+                        <h3 class="text-primary">@Model.TotalCapacity</h3>
+                        <p class="text-muted">Total Beds</p>
+                    </div>
+                    <div class="col-md-2">
+                        <h3 class="text-success">@Model.TotalOccupied</h3>
+                        <p class="text-muted">Occupied</p>
+                    </div>
+                    <div class="col-md-2">
+                        <h3 class="text-secondary">@(Model.TotalCapacity - Model.TotalOccupied)</h3>
+                        <p class="text-muted">Available</p>
+                    </div>
+                    <div class="col-md-2">
+                        <h3 class="@(Model.OverallOccupancyRate > 80 ? "text-danger" : Model.OverallOccupancyRate > 60 ? "text-warning" : "text-success")">
+                            @Model.OverallOccupancyRate.ToString("F1")%
+                        </h3>
+                        <p class="text-muted">Occupancy Rate</p>
+                    </div>
+                    <div class="col-md-2">
+                        <h6 class="text-muted">@Model.GeneratedDate.ToString("MMM dd, yyyy HH:mm")</h6>
+                        <p class="text-muted">Generated On</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ward Details -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-list"></i> Ward Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @foreach (var ward in Model.WardData)
+                    {
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100 @(ward.OccupancyRate > 90 ? "border-danger" : ward.OccupancyRate > 80 ? "border-warning" : "border-success")">
+                                <div class="card-header @(ward.OccupancyRate > 90 ? "bg-danger text-white" : ward.OccupancyRate > 80 ? "bg-warning" : "bg-success text-white")">
+                                    <h6 class="mb-0">@ward.WardName</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-4">
+                                            <h5>@ward.Capacity</h5>
+                                            <small class="text-muted">Capacity</small>
+                                        </div>
+                                        <div class="col-4">
+                                            <h5>@ward.CurrentOccupancy</h5>
+                                            <small class="text-muted">Occupied</small>
+                                        </div>
+                                        <div class="col-4">
+                                            <h5>@ward.AvailableBeds</h5>
+                                            <small class="text-muted">Available</small>
+                                        </div>
+                                    </div>
+                                    <div class="progress mt-3">
+                                        <div class="progress-bar @(ward.OccupancyRate > 90 ? "bg-danger" : ward.OccupancyRate > 80 ? "bg-warning" : "bg-success")"
+                                             style="width: @ward.OccupancyRate%"></div>
+                                    </div>
+                                    <div class="text-center mt-2">
+                                        <small>@ward.OccupancyRate.ToString("F1")% Occupancy</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
